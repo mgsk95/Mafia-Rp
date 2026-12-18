@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إمبراطورية الظل - Mafia Role-Play</title>
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --card: #18181f;
+      --card2: #22222c;
+      --text: #f3f1ea;
+      --muted: #a6a29a;
+      --gold: #d4af37;
+      --accent: #b22222;
+      --danger: #e05252;
+      --ok: #3fa66b;
+      --border: #2f2f3d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15,15,18,0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar-sm {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--accent); background: #262632;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .header-info { flex: 1; min-width: 0; }
+    .header-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 12px; color: var(--muted); }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 8px 12px; background: #14141a; border-bottom: 1px solid var(--border);
+      text-align: center; font-size: 12px;
+    }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; }
+    .stat-val { font-weight: 800; color: var(--gold); font-size: 13px; }
+    main { padding: 12px; max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card h2, .card h3 { margin: 0 0 8px; font-size: 16px; color: var(--gold); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #8e1f1f; }
+    .btn-ok { background: #267347; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #101016; color: var(--text);
+      font-size: 14px; margin-bottom: 10px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pick-item {
+      background: var(--card2); border: 2px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center; cursor: pointer;
+    }
+    .pick-item.selected { border-color: var(--gold); background: #2a261c; }
+    .colors-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .color-dot {
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+    }
+    .color-dot.selected { border-color: #fff; transform: scale(1.08); }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #14141a; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px env(safe-area-inset-bottom, 6px);
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; padding: 6px 2px; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav button.active { color: var(--gold); font-weight: 700; }
+    .log-item {
+      font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #2a2a36; color: #dcd9d0;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: var(--card2); border: 1px solid var(--border);
+    }
+    .badge-war { background: #5a1818; color: #ffcccc; border-color: #a33; }
+    .badge-ally { background: #194d32; color: #c7f9dd; border-color: #2d8a59; }
+    .tree-box {
+      border: 1px solid var(--gold); background: #1f1d18; border-radius: 12px;
+      padding: 10px; text-align: center; margin-bottom: 8px;
+    }
+    .tree-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .hidden { display: none !important; }
+    .event-card {
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #211d15 0%, #18181f 100%);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .progress-wrap { background: #101016; border-radius: 999px; height: 8px; overflow: hidden; margin-top: 6px; }
+    .progress-bar { height: 100%; background: var(--gold); }
+    .win-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 99;
+      display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SETUP SCREEN -->
+  <div id="setupScreen" style="padding:16px; max-width:560px; margin:0 auto;">
+    <div class="card" style="text-align:center;">
+      <h2 style="font-size:22px;">إمبراطورية الظل</h2>
+      <p class="muted">اصنع شخصيتك وعائلتك وابدأ رحلتك من 50$ حتى حكم المدينة بالكامل.</p>
+    </div>
+
+    <div class="card">
+      <h3>1) اختر صورة بطل اللعبة</h3>
+      <div id="avatarPicker" class="grid-6"></div>
+      <label>اسم الشخصية</label>
+      <input id="playerNameInput" type="text" placeholder="مثال: ماركو، فيتو، كريم..." maxlength="24" />
+    </div>
+
+    <div class="card">
+      <h3>2) اختر شعار العائلة ولونها</h3>
+      <div id="emblemPicker" class="grid-6"></div>
+      <label>لون العائلة</label>
+      <div id="colorPicker" class="colors-row"></div>
+      <label>اسم العائلة</label>
+      <input id="familyNameInput" type="text" placeholder="مثال: كورليوني، الظل، فالكو..." maxlength="24" />
+      <button class="btn btn-gold btn-block" onclick="startGame()">ابدأ الرحلة (50$ فقط)</button>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" class="hidden">
+    <header>
+      <div id="hdrAvatar" class="avatar-sm"></div>
+      <div class="header-info">
+        <div id="hdrTitle" class="header-title"></div>
+        <div id="hdrSub" class="header-sub"></div>
+      </div>
+      <div id="hdrEmblem" class="avatar-sm" style="border-radius:10px;"></div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-box"><div>المال</div><div id="stMoney" class="stat-val">$0</div></div>
+      <div class="stat-box"><div>الاحترام</div><div id="stRespect" class="stat-val">0</div></div>
+      <div class="stat-box"><div>القوة</div><div id="stPower" class="stat-val">0</div></div>
+      <div class="stat-box"><div>الخطر</div><div id="stHeat" class="stat-val">0%</div></div>
+    </div>
+
+    <main id="tabContent"></main>
+
+    <nav class="nav">
+      <button data-tab="home" class="active" onclick="switchTab('home')"><span>🏠</span><span>الرئيسية</span></button>
+      <button data-tab="family" onclick="switchTab('family')"><span>👑</span><span>العائلة</span></button>
+      <button data-tab="law" onclick="switchTab('law')"><span>⚖️</span><span>الشرطة</span></button>
+      <button data-tab="rivals" onclick="switchTab('rivals')"><span>⚔️</span><span>العائلات</span></button>
+      <button data-tab="arms" onclick="switchTab('arms')"><span>🔫</span><span>الأسلحة</span></button>
+      <button data-tab="life" onclick="switchTab('life')"><span>💍</span><span>الحياة</span></button>
+    </nav>
+  </div>
+
+  <div id="winOverlay" class="win-overlay hidden">
+    <div class="card" style="max-width:420px; border-color:var(--gold);">
+      <h2 style="font-size:24px;">🏆 حكمت المدينة بالكامل!</h2>
+      <p id="winText"></p>
+      <button class="btn btn-gold btn-block" onclick="resetGame()">لعب رحلة جديدة</button>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'mafia_empire_shadow_v2';
+
+const AVATARS = [
+  `<svg viewBox="0 0 64 64" width="38" height="38"><circle cx="32" cy="24" r="12" fill="#e0b899"/><path d="M16 56c0-10 7-18 16-18s16 8 16 18" fill="#222"/><path d="M18 16h28l-4-8H22z" fill="#111"/><rect x="14" y="15" width="36" height="4" rx="2" fill="#333"/></svg>`,
+  `<svg viewBox="0 0 64 64" width="38" height="38"><circle cx="32" cy="25" r="12" fill="#d2a17f"/><path d="M16 56c0-10 7-18 16-18s16 8 16 18" fill="#332622"/><rect x="20" y="21" width="10" height="5" rx="1" fill="#111"/><rect x="34" y="21" width="10" height="5" rx="1" fill="#111"/></svg>`,
+  `<svg viewBox="0 0 64 64" width="38" height="38"><circle cx="32" cy="24" r="12" fill="#f0c8a8"/><path d="M16 56c0-10 7-18 16-18s16 8 16 18" fill="#1f2937"/><path d="M22 30q10 8 20 0" stroke="#222" stroke-width="4" fill="none"/></svg>`,
+  `<svg viewBox="0 0 64 64" width="38" height="38"><circle cx="32" cy="24" r="12" fill="#c69070"/><path d="M16 56c0-10 7-18 16-18s16 8 16 18" fill="#3b1d1d"/><path d="M20 18c2-8 22-8 24 0" fill="#111"/></svg>`,
+  `<svg viewBox="0 0 64 64" width="38" height="38"><circle cx="32" cy="24" r="12" fill="#e6be9a"/><path d="M16 56c0-10 7-18 16-18s16 8 16 18" fill="#1b3a2f"/><path d="M22 20h20" stroke="#444" stroke-width="3"/></svg>`,
+  `<svg viewBox="0 0 64 64" width="38" height="38"><circle cx="32" cy="24" r="12" fill="#d9ad8b"/><path d="M16 56c0-10 7-18 16-18s16 8 16 18" fill="#2d2638"/><path d="M26 36l6 10 6-10" fill="#b22222"/></svg>`
+];
+
+const EMBLEMS = [
+  `<svg viewBox="0 0 64 64" width="34" height="34"><path d="M32 6l20 8v18c0 14-8 22-20 26C20 54 12 46 12 32V14z" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="22" fill="currentColor">♛</text></svg>`,
+  `<svg viewBox="0 0 64 64" width="34" height="34"><circle cx="32" cy="32" r="24" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="24" fill="currentColor">★</text></svg>`,
+  `<svg viewBox="0 0 64 64" width="34" height="34"><polygon points="32,6 56,32 32,58 8,32" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="22" fill="currentColor">⚔</text></svg>`,
+  `<svg viewBox="0 0 64 64" width="34" height="34"><rect x="10" y="10" width="44" height="44" rx="10" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="22" fill="currentColor">🦅</text></svg>`,
+  `<svg viewBox="0 0 64 64" width="34" height="34"><path d="M32 8L54 50H10z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="3"/><text x="32" y="44" text-anchor="middle" font-size="18" fill="currentColor">♠</text></svg>`,
+  `<svg viewBox="0 0 64 64" width="34" height="34"><circle cx="32" cy="32" r="23" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="22" fill="currentColor">⚜</text></svg>`
+];
+
+const COLORS = ['#b22222', '#1f5a8a', '#267347', '#7b3f9d', '#c47b1e', '#4f5d75'];
+
+const ARMS_CATALOG = [
+  { id: 'pistol', name: 'مسدس 9 ملم', price: 1500, power: 8 },
+  { id: 'shotgun', name: 'بندقية صيد مقطوعة', price: 4000, power: 20 },
+  { id: 'tommy', name: 'رشاش تومي كلاسيكي', price: 10000, power: 55 },
+  { id: 'armor', name: 'سترات واقية للجنود', price: 18000, power: 85 },
+  { id: 'arsenal', name: 'مخزن ذخيرة ومتفجرات', price: 35000, power: 160 }
+];
+
+const HOMES = [
+  { id: 'apt', name: 'شقة بالإيجار', price: 0, respect: 0 },
+  { id: 'condo', name: 'شقة فاخرة بالمدينة', price: 25000, respect: 15 },
+  { id: 'house', name: 'فيلا خاصة بحديقة', price: 80000, respect: 40 },
+  { id: 'mansion', name: 'قصر الدون المحصن', price: 250000, respect: 100 }
+];
+
+const CARS = [
+  { id: 'none', name: 'بدون سيارة', price: 0, respect: 0 },
+  { id: 'sedan', name: 'سيارة سيدان قديمة', price: 8000, respect: 5 },
+  { id: 'muscle', name: 'سيارة أمريكية سريعة', price: 30000, respect: 18 },
+  { id: 'armored', name: 'ليموزين مصفحة', price: 120000, respect: 55 }
+];
+
+const FRONTS = [
+  { id: 'cafe', name: 'مقهى شعبي', price: 10000, income: 3500, desc: 'ملتقى سكان الحي ومصدر للأخبار والصفقات.' },
+  { id: 'shop', name: 'محل بقالة وتجارة', price: 10000, income: 4000, desc: 'واجهة هادئة لتبييض الأموال وفرض الحماية.' },
+  { id: 'office', name: 'مكتب خدمات واستشارات', price: 10000, income: 4500, desc: 'يأتيه الناس بحكاياتهم ومشاكلهم مقابل المال.' }
+];
+
+const STREET_ACTORS = ['سائق تاكسي', 'صاحب مطعم', 'موظف ميناء', 'تاجر خردة', 'عامل بناء', 'صاحب مرآب', 'مهاجر جديد', 'بائع جرائد', 'ميكانيكي', 'موظف فندق'];
+const STREET_LOCS = ['الحي الشرقي', 'محطة القطار', 'الميناء القديم', 'شارع المخابز', 'السوق الشعبي', 'الزقاق الخلفي', 'موقف الحافلات', 'حي العمال', 'جسر النهر', 'الساحة الرئيسية'];
+const STREET_PLOTS = [
+  { t: 'يعرض عليك عملاً ليلياً سريعاً في نقل بضائع', a: 'اقبل العمل (+مال)', b: 'ارفض بهدوء', m: [180, 450], r: 2, h: 4 },
+  { t: 'يبحث عن شخص موثوق لتحصيل دين صغير', a: 'ساعده في التحصيل', b: 'تجاهل الطلب', m: [250, 600], r: 4, h: 5 },
+  { t: 'يطلب منك الوساطة في خلاف بسيط مع الجيران', a: 'أصلح بينهم', b: 'لا تتدخل', m: [120, 350], r: 5, h: 0 },
+  { t: 'يملك معلومات عن فرصة عمل بأجر مرتفع', a: 'استمع واستغل الفرصة', b: 'اعتذر', m: [300, 700], r: 3, h: 2 },
+  { t: 'يقترح عليك شراء بضاعة رخيصة وبيعها بالسوق', a: 'شارك بالصفقة', b: 'احتفظ بمالك', m: [220, 650], r: 3, h: 3 },
+  { t: 'يواجه تهديداً من بلطجي صغير ويبحث عن سند', a: 'قف بجانبه', b: 'ابتعد عن المشاكل', m: [200, 500], r: 6, h: 6 }
+];
+
+const MAFIA_ACTORS = ['تاجر مجوهرات', 'مدير نادي ليلي', 'موظف جمارك', 'محامي دفاع', 'صاحب مستودع', 'مقاول بناء', 'صاحب كازينو', 'مهرب بضائع', 'مصرفي صغير', 'زعيم نقابة', 'صحفي متهور', 'طبيب خاص'];
+const MAFIA_LOCS = ['وسط المدينة', 'منطقة الميناء', 'الحي الإيطالي', 'الضاحية الصناعية', 'الشارع التجاري', 'فندق الكراون', 'المنطقة المالية', 'المستودع الشمالي', 'نادي الليل', 'حي التجار'];
+const MAFIA_PLOTS = [
+  { t: 'يريد حمايتك من منافس يهدد عمله ويستعد للدفع', a: 'اقبل الحماية مقابل المال', b: 'ارفع السعر واربح أكثر', m: [4000, 12000], r: 8, h: 7 },
+  { t: 'يعرض عليك صفقة تجارية ضخمة خارج الأوراق الرسمية', a: 'أبرم الصفقة', b: 'مررها للكابوريجيم', m: [10000, 28000], r: 10, h: 9 },
+  { t: 'وقع في مشاجرة مع عائلة منافسة ويطلب تدخلك', a: 'أرسل رجالك لحسمها', b: 'تفاوض بهدوء', m: [5000, 15000], r: 12, h: 10 },
+  { t: 'يطلب منك تصفية حساب قديم مع شريك خائن', a: 'نفّذ المهمة بحذر', b: 'اكتفِ بتهديده', m: [8000, 22000], r: 14, h: 13 },
+  { t: 'يملك مستندات سرية قد تدر أموالاً طائلة', a: 'اشترها وابتز بها الخصم', b: 'سلمها للكونسولياري', m: [12000, 35000], r: 9, h: 8 },
+  { t: 'يعرض فتح خط تهريب جديد بين المناطق', a: 'وافق ووسع نفوذك', b: 'ارفض لحماية رجالك', m: [15000, 40000], r: 11, h: 11 }
+];
+
+function buildEventPool(stage) {
+  const pool = [];
+  if (stage === 'street') {
+    let id = 1;
+    for (let p = 0; p < STREET_PLOTS.length; p++) {
+      for (let a = 0; a < STREET_ACTORS.length; a++) {
+        for (let l = 0; l < 5; l++) {
+          const plot = STREET_PLOTS[p];
+          const actor = STREET_ACTORS[a];
+          const loc = STREET_LOCS[(a + l + p) % STREET_LOCS.length];
+          const money = plot.m[0] + ((id * 73) % (plot.m[1] - plot.m[0]));
+          pool.push({
+            id: `S_${id}`,
+            title: `حدث في ${loc}`,
+            desc: `${actor} في ${loc} ${plot.t}.`,
+            optA: plot.a,
+            optB: plot.b,
+            moneyA: money,
+            respectA: plot.r,
+            heatA: plot.h,
+            moneyB: 50,
+            respectB: 1,
+            heatB: -2
+          });
+          id++;
+        }
+      }
+    }
+  } else {
+    let id = 1;
+    for (let p = 0; p < MAFIA_PLOTS.length; p++) {
+      for (let a = 0; a < MAFIA_ACTORS.length; a++) {
+        for (let l = 0; l < 4; l++) {
+          const plot = MAFIA_PLOTS[p];
+          const actor = MAFIA_ACTORS[a];
+          const loc = MAFIA_LOCS[(a + l + p) % MAFIA_LOCS.length];
+          const money = plot.m[0] + ((id * 1193) % (plot.m[1] - plot.m[0]));
+          pool.push({
+            id: `M_${id}`,
+            title: `ملف في ${loc}`,
+            desc: `${actor} في ${loc} ${plot.t}.`,
+            optA: plot.a,
+            optB: plot.b,
+            moneyA: money,
+            respectA: plot.r,
+            heatA: plot.h,
+            moneyB: Math.round(money * 0.45),
+            respectB: Math.max(2, plot.r - 4),
+            heatB: Math.max(1, plot.h - 5)
+          });
+          id++;
+        }
+      }
+    }
+  }
+  return pool;
+}
+
+const STREET_EVENTS = buildEventPool('street'); // 300 unique events
+const MAFIA_EVENTS = buildEventPool('mafia');   // 288 unique events -> total 588 unique events!
+
+let selectedAvatar = 0;
+let selectedEmblem = 0;
+let selectedColor = COLORS[0];
+let activeTab = 'home';
+let state = null;
+
+function initSetup() {
+  const ap = document.getElementById('avatarPicker');
+  ap.innerHTML = AVATARS.map((svg, i) =>
+    `<div class="pick-item ${i===selectedAvatar?'selected':''}" onclick="pickAvatar(${i})">${svg}</div>`
+  ).join('');
+  const ep = document.getElementById('emblemPicker');
+  ep.innerHTML = EMBLEMS.map((svg, i) =>
+    `<div class="pick-item ${i===selectedEmblem?'selected':''}" style="color:${selectedColor}" onclick="pickEmblem(${i})">${svg}</div>`
+  ).join('');
+  const cp = document.getElementById('colorPicker');
+  cp.innerHTML = COLORS.map(c =>
+    `<div class="color-dot ${c===selectedColor?'selected':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+
+function pickAvatar(i) { selectedAvatar = i; initSetup(); }
+function pickEmblem(i) { selectedEmblem = i; initSetup(); }
+function pickColor(c) { selectedColor = c; initSetup(); }
+
+function startGame() {
+  const pName = document.getElementById('playerNameInput').value.trim() || 'فيتو';
+  const fName = document.getElementById('familyNameInput').value.trim() || 'الظل';
+  state = {
+    playerName: pName,
+    familyName: fName,
+    avatar: selectedAvatar,
+    emblem: selectedEmblem,
+    color: selectedColor,
+    day: 1,
+    month: 1,
+    money: 50,
+    respect: 5,
+    heat: 0,
+    connections: 0,
+    front: null,
+    rackets: 0,
+    soldiers: 0,
+    capos: 0,
+    consigliere: null,
+    weapons: [],
+    home: 'apt',
+    car: 'none',
+    married: false,
+    children: [],
+    policeChief: { name: 'القائد ميلر', corruption: 68 },
+    judge: { name: 'القاضي هاريس', corruption: 62 },
+    rivals: [
+      { id: 'r1', name: 'عائلة كاستيلو', color: '#8b2635', power: 45, territories: 3, relation: 'neutral', alive: true },
+      { id: 'r2', name: 'عائلة فالكوني', color: '#2b4c7e', power: 60, territories: 4, relation: 'neutral', alive: true },
+      { id: 'r3', name: 'عائلة موريتو', color: '#3b6e52', power: 35, territories: 2, relation: 'neutral', alive: true },
+      { id: 'r4', name: 'عائلة دانتي', color: '#6b4280', power: 55, territories: 3, relation: 'neutral', alive: true }
+    ],
+    ownedTerritories: 0,
+    seenEventIds: [],
+    currentEvent: null,
+    logs: ['وصلت إلى أمريكا ومعك 50$ فقط. هدفك بناء إمبراطورية وتصفية كل العائلات المنافسة.']
+  };
+  saveState();
+  showGame();
+}
+
+function saveState() {
+  if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function resetGame() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = null;
+  document.getElementById('winOverlay').classList.add('hidden');
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('setupScreen').classList.remove('hidden');
+  initSetup();
+}
+
+function addLog(msg) {
+  state.logs.unshift(`اليوم ${state.day}: ${msg}`);
+  if (state.logs.length > 25) state.logs.pop();
+}
+
+function calcPower() {
+  let p = 5 + state.soldiers * 6 + state.capos * 20;
+  if (state.consigliere) p += 25;
+  state.weapons.forEach(wid => {
+    const w = ARMS_CATALOG.find(x => x.id === wid);
+    if (w) p += w.power;
+  });
+  state.children.forEach(ch => {
+    if (ch.role) p += 30;
+  });
+  return p;
+}
+
+function fmt(n) {
+  return '$' + Math.floor(n).toLocaleString('en-US');
+}
+
+function showGame() {
+  document.documentElement.style.setProperty('--accent', state.color);
+  document.getElementById('setupScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  updateHeader();
+  renderTab();
+}
+
+function updateHeader() {
+  document.getElementById('hdrAvatar').innerHTML = AVATARS[state.avatar];
+  document.getElementById('hdrEmblem').innerHTML = EMBLEMS[state.emblem];
+  document.getElementById('hdrEmblem').style.color = state.color;
+  document.getElementById('hdrTitle').textContent = `${state.playerName} — عائلة ${state.familyName}`;
+  document.getElementById('hdrSub').textContent = `الشهر ${state.month} | اليوم ${state.day} | ${state.front ? 'زعيم مافيا' : 'مهاجر طموح'}`;
+  document.getElementById('stMoney').textContent = fmt(state.money);
+  document.getElementById('stRespect').textContent = state.respect;
+  document.getElementById('stPower').textContent = calcPower();
+  document.getElementById('stHeat').textContent = Math.max(0, Math.min(100, state.heat)) + '%';
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderTab();
+}
+
+function pickUniqueEvent() {
+  const pool = state.front ? MAFIA_EVENTS : STREET_EVENTS;
+  let unseen = pool.filter(e => !state.seenEventIds.includes(e.id));
+  if (unseen.length === 0) {
+    // Reset only this stage's IDs after exhausting all events
+    const prefix = state.front ? 'M_' : 'S_';
+    state.seenEventIds = state.seenEventIds.filter(id => !id.startsWith(prefix));
+    unseen = pool;
+    addLog('أنهيت جميع أحداث هذه المرحلة! تبدأ دورة أحداث جديدة.');
+  }
+  const ev = unseen[Math.floor(Math.random() * unseen.length)];
+  state.seenEventIds.push(ev.id);
+  state.currentEvent = ev;
+}
+
+function nextDay(workBonus = false) {
+  state.day++;
+  if (workBonus) {
+    const earned = state.front ? (1200 + state.connections * 150) : (120 + state.connections * 40);
+    state.money += earned;
+    addLog(`عملت اليوم وكسبت ${fmt(earned)}.`);
+  }
+
+  // Monthly cycle
+  if (state.day > 30) {
+    state.day = 1;
+    state.month++;
+    let monthly = 0;
+    if (state.front) {
+      const f = FRONTS.find(x => x.id === state.front);
+      monthly += (f ? f.income : 3500) + state.rackets * 2500 + state.ownedTerritories * 30000;
+      state.money += monthly;
+      addLog(`دخل الشهر ${state.month}: +${fmt(monthly)} (منها ${fmt(state.ownedTerritories * 30000)} من المناطق المحتلة).`);
+    } else {
+      state.money = Math.max(0, state.money - 150);
+      addLog(`دفعت إيجار الشقة الشهري (-150$).`);
+    }
+    // Grow children
+    state.children.forEach(ch => {
+      if (ch.age < 18) ch.age += 2;
+    });
+    // Rivals grow & skirmish
+    const alive = state.rivals.filter(r => r.alive);
+    alive.forEach(r => r.power += Math.floor(Math.random() * 8) + 2);
+    if (alive.length >= 2 && Math.random() < 0.4) {
+      const a = alive[Math.floor(Math.random() * alive.length)];
+      const b = alive.find(x => x.id !== a.id);
+      if (b) addLog(`نشبت اشتباكات بين ${a.name} و${b.name} في شوارع المدينة.`);
+    }
+  }
+
+  if (state.heat > 0) state.heat = Math.max(0, state.heat - 1);
+  pickUniqueEvent();
+  saveState();
+  updateHeader();
+  renderTab();
+}
+
+function resolveEvent(choice) {
+  const ev = state.currentEvent;
+  if (!ev) return;
+  if (choice === 'A') {
+    state.money += ev.moneyA;
+    state.respect += ev.respectA;
+    state.heat = Math.min(100, state.heat + ev.heatA);
+    addLog(`اخترت (${ev.optA}): +${fmt(ev.moneyA)}، احترام +${ev.respectA}.`);
+  } else {
+    state.money += ev.moneyB;
+    state.respect += ev.respectB;
+    state.heat = Math.max(0, Math.min(100, state.heat + ev.heatB));
+    addLog(`اخترت (${ev.optB}): +${fmt(ev.moneyB)}.`);
+  }
+  state.currentEvent = null;
+  saveState();
+  updateHeader();
+  renderTab();
+}
+
+function makeConnection() {
+  if (state.money < 30 && !state.front) {
+    addLog('تحتاج على الأقل 30$ للخروج وتكوين علاقات.');
+  } else {
+    if (!state.front) state.money -= 30;
+    state.connections++;
+    state.respect += 1;
+    addLog(`كوّنت علاقة جديدة في الحي (مجموع العلاقات: ${state.connections}).`);
+  }
+  saveState();
+  updateHeader();
+  renderTab();
+}
+
+function buyFront(fid) {
+  const f = FRONTS.find(x => x.id === fid);
+  if (!f || state.money < f.price) return;
+  state.money -= f.price;
+  state.front = f.id;
+  state.respect += 15;
+  addLog(`اشتريت ${f.name}! بدأ دخولك الحقيقي لعالم المافيا.`);
+  pickUniqueEvent();
+  saveState();
+  updateHeader();
+  renderTab();
+}
+
+function renderTab() {
+  const el = document.getElementById('tabContent');
+  if (activeTab === 'home') renderHome(el);
+  else if (activeTab === 'family') renderFamily(el);
+  else if (activeTab === 'law') renderLaw(el);
+  else if (activeTab === 'rivals') renderRivals(el);
+  else if (activeTab === 'arms') renderArms(el);
+  else if (activeTab === 'life') renderLife(el);
+}
+
+function renderHome(el) {
+  let html = '';
+  if (state.currentEvent) {
+    const ev = state.currentEvent;
+    html += `
+      <div class="card event-card">
+        <h3>⚡ ${ev.title}</h3>
+        <p>${ev.desc}</p>
+        <div class="row">
+          <button class="btn btn-gold" onclick="resolveEvent('A')">${ev.optA}</button>
+          <button class="btn btn-dark" onclick="resolveEvent('B')">${ev.optB}</button>
+        </div>
+      </div>`;
+  }
+
+  if (!state.front) {
+    const pct = Math.min(100, Math.round((state.money / 10000) * 100));
+    html += `
+      <div class="card">
+        <h3>المرحلة الأولى: نحو 10,000$</h3>
+        <p class="muted">اعمل وكوّن علاقات لتزيد دخلك حتى تشتري أول واجهة عمل وتدخل عالم المافيا.</p>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+        <div class="muted" style="margin:6px 0 10px;">التقدم: ${fmt(state.money)} / $10,000 (${pct}%) | العلاقات: ${state.connections}</div>
+        <div class="row">
+          <button class="btn btn-gold" onclick="nextDay(true)">اعمل وتقدم (اليوم التالي)</button>
+          <button class="btn btn-dark" onclick="makeConnection()">تكوين علاقات (30$)</button>
+        </div>
+      </div>`;
+    if (state.money >= 10000) {
+      html += `<div class="card"><h3>اختر أول واجهة عمل (10,000$)</h3>`;
+      FRONTS.forEach(f => {
+        html += `<div style="margin-bottom:10px; padding:10px; background:var(--card2); border-radius:10px;">
+          <b>${f.name}</b> — دخل شهري ${fmt(f.income)}<br><span class="muted">${f.desc}</span><br>
+          <button class="btn btn-ok btn-sm" style="margin-top:6px;" onclick="buyFront('${f.id}')">شراء بـ ${fmt(f.price)}</button>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  } else {
+    const f = FRONTS.find(x => x.id === state.front);
+    html += `
+      <div class="card">
+        <h3>إدارة ${f ? f.name : 'العمل'}</h3>
+        <p class="muted">المناطق المحتلة: <b>${state.ownedTerritories}</b> (دخل شهري ${fmt(state.ownedTerritories * 30000)}) | المتاجر المحمية: <b>${state.rackets}</b></p>
+        <div class="row">
+          <button class="btn btn-gold" onclick="nextDay(true)">اليوم التالي وإدارة الأعمال</button>
+          <button class="btn btn-dark" onclick="addRacket()">فرض إتاوة/حماية على متجر (5,000$)</button>
+        </div>
+      </div>`;
+  }
+
+  const seenTotal = state.seenEventIds.length;
+  const allTotal = STREET_EVENTS.length + MAFIA_EVENTS.length;
+  html += `<div class="card"><h3>سجل الأحداث <span class="badge">${seenTotal}/${allTotal} حدث فريد</span></h3>`;
+  html += state.logs.map(l => `<div class="log-item">${l}</div>`).join('');
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function addRacket() {
+  if (state.money < 5000) return alert('تحتاج 5,000$ لتأمين متجر جديد.');
+  state.money -= 5000;
+  state.rackets++;
+  state.respect += 4;
+  state.heat = Math.min(100, state.heat + 3);
+  addLog(`فرضت الحماية على متجر جديد (+2,500$ شهرياً).`);
+  saveState(); updateHeader(); renderTab();
+}
+
+function renderFamily(el) {
+  let html = `<div class="card"><h3>التسلسل الهرمي لعائلة ${state.familyName}</h3>
+    <div class="tree-box"><b>الدون (الزعيم)</b><div>${state.playerName}</div></div>
+    <div class="tree-row">
+      <div class="tree-box"><b>الكونسولياري</b><div>${state.consigliere || 'شاغر'}</div></div>
+      <div class="tree-box"><b>الكابوريجيم</b><div>${state.capos} قادة</div></div>
+    </div>
+    <div class="tree-box"><b>الجنود</b><div>${state.soldiers} جندي</div></div>
+    <div class="row">
+      <button class="btn btn-gold btn-sm" onclick="recruitSoldier()">تجنيد جندي (2,000$)</button>
+      <button class="btn btn-dark btn-sm" onclick="promoteCapo()">ترقية كابوريجيم (8,000$)</button>
+      ${!state.consigliere ? `<button class="btn btn-ok btn-sm" onclick="hireConsigliere()">تعيين كونسولياري (15,000$)</button>` : ''}
+    </div>
+  </div>`;
+
+  html += `<div class="card"><h3>الأبناء والورثة (${state.children.length})</h3>`;
+  if (!state.children.length) {
+    html += `<p class="muted">تزوج من تبويب (الحياة) لتنجب أبناء وتدخلهم لاحقاً في مناصب العائلة.</p>`;
+  } else {
+    state.children.forEach((ch, idx) => {
+      html += `<div style="padding:8px; background:var(--card2); border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div><b>${ch.name}</b> (${ch.age} سنة) ${ch.role ? `<span class="badge badge-ally">${ch.role}</span>` : ''}</div>
+        ${(ch.age >= 18 && !ch.role) ? `<button class="btn btn-gold btn-sm" onclick="assignSon(${idx})">إدخال للعائلة</button>` : ''}
+      </div>`;
+    });
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function recruitSoldier() {
+  if (state.money < 2000) return alert('تحتاج 2,000$.');
+  state.money -= 2000; state.soldiers++; state.respect += 2;
+  addLog('تم تجنيد جندي جديد في صفوف العائلة.');
+  saveState(); updateHeader(); renderTab();
+}
+function promoteCapo() {
+  if (state.money < 8000 || state.soldiers < 2) return alert('تحتاج 8,000$ وجنديين على الأقل.');
+  state.money -= 8000; state.capos++; state.respect += 6;
+  addLog('تمت ترقية كابوريجيم جديد لقيادة الجنود.');
+  saveState(); updateHeader(); renderTab();
+}
+function hireConsigliere() {
+  if (state.money < 15000) return alert('تحتاج 15,000$.');
+  state.money -= 15000; state.consigliere = 'سيلفيو المستشار'; state.respect += 15;
+  addLog('عيّنت كونسولياري مخلصاً بجانبك في قيادة العائلة.');
+  saveState(); updateHeader(); renderTab();
+}
+function assignSon(idx) {
+  state.children[idx].role = 'نائب / كابو بالوراثة';
+  state.respect += 25;
+  addLog(`انضم ابنك ${state.children[idx].name} رسمياً لمنصب قيادي في العائلة! (+احترام وقوة).`);
+  saveState(); updateHeader(); renderTab();
+}
+
+function renderLaw(el) {
+  el.innerHTML = `
+    <div class="card">
+      <h3>قائد الشرطة: ${state.policeChief.name}</h3>
+      <p class="muted">قابلية الرشوة والفساد: <b>${state.policeChief.corruption}%</b></p>
+      <button class="btn btn-gold btn-sm" onclick="bribeLaw('police')">دفع رشوة لإسقاط الخطر (4,000$)</button>
+    </div>
+    <div class="card">
+      <h3>القاضي: ${state.judge.name}</h3>
+      <p class="muted">قابلية الرشوة والفساد: <b>${state.judge.corruption}%</b></p>
+      <button class="btn btn-gold btn-sm" onclick="bribeLaw('judge')">شراء ذمة القاضي وإغلاق القضايا (7,500$)</button>
+    </div>`;
+}
+
+function bribeLaw(who) {
+  const cost = who === 'police' ? 4000 : 7500;
+  if (state.money < cost) return alert(`تحتاج ${fmt(cost)}.`);
+  state.money -= cost;
+  state.heat = Math.max(0, state.heat - (who === 'police' ? 25 : 45));
+  addLog(who === 'police' ? 'قبل قائد الشرطة الرشوة وخفض الملاحقة.' : 'أغلق القاضي الملفات المرفوعة ضد عائلتك.');
+  saveState(); updateHeader(); renderTab();
+}
+
+function renderRivals(el) {
+  let html = '';
+  state.rivals.forEach(r => {
+    html += `<div class="card" style="border-right:4px solid ${r.color}; opacity:${r.alive?1:0.5}">
+      <div class="row" style="justify-content:space-between;">
+        <b>${r.name}</b>
+        <span class="badge ${r.relation==='war'?'badge-war':r.relation==='ally'?'badge-ally':''}">${!r.alive?'تمت تصفيتها':r.relation==='war'?'حرب':r.relation==='ally'?'تحالف':'محايدة'}</span>
+      </div>
+      <div class="muted" style="margin:6px 0;">القوة: ${r.power} | المناطق: ${r.territories}</div>
+      ${r.alive ? `<div class="row">
+        <button class="btn btn-ok btn-sm" onclick="rivalDeal('${r.id}')">صفقة تجارية</button>
+        <button class="btn btn-dark btn-sm" onclick="rivalAlly('${r.id}')">تحالف</button>
+        <button class="btn btn-danger btn-sm" onclick="rivalWar('${r.id}')">إعلان الحرب</button>
+        ${r.relation==='war' && r.territories>0 ? `<button class="btn btn-gold btn-sm" onclick="invadeTerritory('${r.id}')">هجوم وضم منطقة (+30k/ش)</button>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="assassinateBoss('${r.id}')">تصفية الرئيس</button>
+      </div>` : ''}
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function rivalDeal(id) {
+  const deals = [5000, 10000, 50000];
+  const gain = deals[Math.floor(Math.random() * deals.length)];
+  const r = state.rivals.find(x => x.id === id);
+  state.money += gain;
+  state.respect += 5;
+  addLog(`أبرمت صفقة تجارية مع ${r.name} وحققت ربحاً قدره ${fmt(gain)}!`);
+  saveState(); updateHeader(); renderTab();
+}
+function rivalAlly(id) {
+  const r = state.rivals.find(x => x.id === id);
+  r.relation = 'ally';
+  state.respect += 8;
+  addLog(`أبرمت تحالفاً استراتيجياً مع ${r.name}.`);
+  saveState(); updateHeader(); renderTab();
+}
+function rivalWar(id) {
+  const r = state.rivals.find(x => x.id === id);
+  r.relation = 'war';
+  addLog(`أعلنت الحرب رسمياً على ${r.name}! يمكنك الآن مهاجمة مناطقهم.`);
+  saveState(); updateHeader(); renderTab();
+}
+function invadeTerritory(id) {
+  const r = state.rivals.find(x => x.id === id);
+  if (calcPower() < r.power * 0.65) {
+    addLog(`فشل الهجوم على منطقة ${r.name}! عزز قوتك والأسلحة أولاً.`);
+  } else {
+    r.territories--;
+    r.power = Math.max(10, r.power - 12);
+    state.ownedTerritories++;
+    state.respect += 15;
+    addLog(`سيطرت على منطقة من ${r.name}! دخلك الشهري زاد +30,000$.`);
+  }
+  saveState(); updateHeader(); renderTab();
+}
+function assassinateBoss(id) {
+  const r = state.rivals.find(x => x.id === id);
+  if (calcPower() < r.power) {
+    state.heat = Math.min(100, state.heat + 15);
+    addLog(`فشلت محاولة تصفية زعيم ${r.name}! قوتك غير كافية.`);
+  } else {
+    r.alive = false;
+    state.ownedTerritories += r.territories;
+    r.territories = 0;
+    state.respect += 40;
+    addLog(`تمت تصفية زعيم ${r.name} بالكامل وضم جميع مناطقه!`);
+    checkWin();
+  }
+  saveState(); updateHeader(); renderTab();
+}
+
+function checkWin() {
+  if (state.rivals.every(r => !r.alive)) {
+    document.getElementById('winText').textContent = `بعد ${state.month} شهراً، بقيت عائلة ${state.familyName} الوحيدة في الحكم بقيادة الدون ${state.playerName}.`;
+    document.getElementById('winOverlay').classList.remove('hidden');
+  }
+}
+
+function renderArms(el) {
+  el.innerHTML = `<div class="card"><h3>تجار الأسلحة (السوق السوداء)</h3>` +
+    ARMS_CATALOG.map(w => {
+      const owned = state.weapons.includes(w.id);
+      return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--card2); border-radius:10px; margin-bottom:8px;">
+        <div><b>${w.name}</b><br><span class="muted">القوة: +${w.power} | السعر: ${fmt(w.price)}</span></div>
+        ${owned ? `<span class="badge badge-ally">ممتلك</span>` : `<button class="btn btn-gold btn-sm" onclick="buyArm('${w.id}')">شراء</button>`}
+      </div>`;
+    }).join('') + `</div>`;
+}
+function buyArm(id) {
+  const w = ARMS_CATALOG.find(x => x.id === id);
+  if (!w || state.money < w.price) return alert('المال غير كافٍ.');
+  state.money -= w.price; state.weapons.push(id);
+  addLog(`اشتريت ${w.name} (+${w.power} قوة للعائلة).`);
+  saveState(); updateHeader(); renderTab();
+}
+
+function renderLife(el) {
+  let html = `<div class="card"><h3>الزواج وتكوين الأسرة</h3>`;
+  if (!state.married) {
+    html += `<button class="btn btn-gold btn-sm" onclick="marry()">الزواج (10,000$)</button>`;
+  } else {
+    html += `<p>الحالة الاجتماعية: <b>متزوج</b> 💍</p><button class="btn btn-ok btn-sm" onclick="haveChild()">الإنجاب (5,000$)</button>`;
+  }
+  html += `</div><div class="card"><h3>المنازل والسيارات</h3>`;
+  HOMES.forEach(h => {
+    const owned = state.home === h.id;
+    html += `<div class="row" style="justify-content:space-between; margin-bottom:6px;">
+      <span>${h.name} (${fmt(h.price)})</span>
+      ${owned ? `<span class="badge badge-ally">حالي</span>` : `<button class="btn btn-dark btn-sm" onclick="buyHome('${h.id}')">شراء</button>`}
+    </div>`;
+  });
+  CARS.forEach(c => {
+    const owned = state.car === c.id;
+    html += `<div class="row" style="justify-content:space-between; margin-bottom:6px;">
+      <span>${c.name} (${fmt(c.price)})</span>
+      ${owned ? `<span class="badge badge-ally">حالي</span>` : `<button class="btn btn-dark btn-sm" onclick="buyCar('${c.id}')">شراء</button>`}
+    </div>`;
+  });
+  html += `</div><div class="card"><button class="btn btn-danger btn-block" onclick="resetGame()">إعادة بدء اللعبة من الصفر</button></div>`;
+  el.innerHTML = html;
+}
+function marry() {
+  if (state.money < 10000) return alert('تحتاج 10,000$.');
+  state.money -= 10000; state.married = true; state.respect += 12;
+  addLog('تزوجت! أصبح بإمكانك الآن الإنجاب وتجهيز ورثة للعائلة.');
+  saveState(); updateHeader(); renderTab();
+}
+function haveChild() {
+  if (state.money < 5000) return alert('تحتاج 5,000$.');
+  const names = ['سانتينو', 'مايكل', 'لوكا', 'فريدو', 'أنطونيو', 'كريم', 'طارق'];
+  const name = names[state.children.length % names.length];
+  state.money -= 5000;
+  state.children.push({ name, age: 12, role: null });
+  addLog(`وُلد لك ابن باسم ${name}! عند بلوغه 18 يمكنك إدخاله العائلة.`);
+  saveState(); updateHeader(); renderTab();
+}
+function buyHome(id) {
+  const h = HOMES.find(x => x.id === id);
+  if (state.money < h.price) return alert('المال غير كافٍ.');
+  state.money -= h.price; state.home = id; state.respect += h.respect;
+  addLog(`انتقلت للعيش في ${h.name}.`);
+  saveState(); updateHeader(); renderTab();
+}
+function buyCar(id) {
+  const c = CARS.find(x => x.id === id);
+  if (state.money < c.price) return alert('المال غير كافٍ.');
+  state.money -= c.price; state.car = id; state.respect += c.respect;
+  addLog(`اشتريت ${c.name}.`);
+  saveState(); updateHeader(); renderTab();
+}
+
+if (loadState()) showGame();
+else initSetup();
+</script>
+</body>
+</html>
